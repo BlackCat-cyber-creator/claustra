@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="corsglass: local CORS policy audit with an interactive HTML report">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f14"/>
+      <stop offset="1" stop-color="#101a26"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#79c0ff"/>
+      <stop offset="1" stop-color="#388bfd"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="280" rx="20" fill="url(#bg)"/>
+  <g opacity="0.35" stroke="#1f2a37" stroke-width="1">
+    <path d="M0 70h1200M0 140h1200M0 210h1200"/>
+    <path d="M150 0v280M350 0v280M550 0v280M750 0v280M950 0v280M1150 0v280"/>
+  </g>
+  <g transform="translate(80 84)">
+    <circle cx="62" cy="56" r="44" fill="none" stroke="url(#lens)" stroke-width="10"/>
+    <line x1="95" y1="90" x2="140" y2="135" stroke="url(#lens)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M38 44h42M38 58h28" stroke="#8b949e" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="76" cy="76" r="8" fill="#f85149"/>
+  </g>
+  <text x="292" y="126" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-1">corsglass</text>
+  <text x="295" y="176" fill="#58a6ff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="27" font-weight="600">See through your CORS policy.</text>
+  <text x="295" y="214" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">CORS misconfiguration scanner · zero-dependency CLI · interactive HTML report</text>
+</svg>

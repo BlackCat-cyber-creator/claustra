@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Terminal output of corsglass scanning local lab endpoints">
+  <rect width="1280" height="640" rx="14" fill="#0d1117"/>
+  <rect width="1280" height="44" rx="14" fill="#161b22"/>
+  <rect y="30" width="1280" height="14" fill="#161b22"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="46" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="68" cy="22" r="6" fill="#27c93f"/>
+  <text x="96" y="27" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">corsglass quickstart output: local lab server, Python 3.13, 2026-12-29</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">
+    <text x="32" y="76" fill="#e6edf3">$ python examples/lab_server.py --port 8899</text>
+    <text x="32" y="100" fill="#e6edf3">$ python -m corsglass http://127.0.0.1:8899/reflect-cred http://127.0.0.1:8899/null \</text>
+    <text x="32" y="124" fill="#e6edf3">      http://127.0.0.1:8899/preflight-echo http://127.0.0.1:8899/wildcard http://127.0.0.1:8899/secure</text>
+    <text x="32" y="146" fill="#8b949e">corsglass 0.1.0 | CORS policy audit</text>
+    <text x="32" y="172" fill="#e6edf3">Generated: 2026-12-29 08:13 UTC</text>
+    <text x="32" y="198" fill="#58a6ff">Target: http://127.0.0.1:8899/reflect-cred (HTTP 200, 3 probes)</text>
+    <text x="32" y="230" fill="#ff7b72">  HIGH   reflect_credentials    Arbitrary origin reflected with credentials</text>
+    <text x="32" y="252" fill="#8b949e">         origin: https://evil.example | ACAO: https://evil.example | ACAC: true | Vary: Origin</text>
+    <text x="32" y="278" fill="#58a6ff">Target: http://127.0.0.1:8899/null (HTTP 200, 8 probes)</text>
+    <text x="32" y="310" fill="#ff7b72">  HIGH   null_origin            Null origin trusted with credentials</text>
+    <text x="32" y="332" fill="#8b949e">         origin: null | ACAO: null | ACAC: true | Vary: Origin</text>
+    <text x="32" y="358" fill="#58a6ff">Target: http://127.0.0.1:8899/preflight-echo (HTTP 200, 8 probes)</text>
+    <text x="32" y="390" fill="#ff7b72">  HIGH   preflight_reflection   Preflight reflects arbitrary origin with credentials</text>
+    <text x="32" y="412" fill="#8b949e">         origin: https://evil.example | ACAO: https://evil.example | ACAC: true | ACAM: PUT | ACAH: authorization, x-corsglass-test | Vary: Origin</text>
+    <text x="32" y="438" fill="#58a6ff">Target: http://127.0.0.1:8899/wildcard (HTTP 200, 8 probes)</text>
+    <text x="32" y="470" fill="#8b949e">  INFO   wildcard_public        Wildcard origin without credentials (public read access)</text>
+    <text x="32" y="492" fill="#8b949e">         origin: https://evil.example | ACAO: * | Vary: Origin</text>
+    <text x="32" y="518" fill="#58a6ff">Target: http://127.0.0.1:8899/secure (HTTP 200, 8 probes)</text>
+    <text x="32" y="550" fill="#3fb950">  OK     no CORS issues found in the probes</text>
+    <text x="32" y="592" fill="#e6edf3">Summary: 3 high, 0 medium, 0 low, 1 info across 5/5 reachable target(s)</text>
+  </g>
+</svg>

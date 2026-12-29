@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>corsglass report: http://127.0.0.1:8899/reflect-cred</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f14; --panel: #111820; --panel-2: #0e141b; --line: #1f2a37;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --high: #f85149; --medium: #d29922; --low: #3fb950; --info: #8b949e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .note { border: 1px solid #2d4a6b; background: #0f1d2e; color: #c9e2ff; padding: 10px 14px;
+    border-radius: 10px; margin: 0 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 2px; border-top: 3px solid var(--line); }
+  .stat.sev-high { border-top-color: var(--high); }
+  .stat.sev-medium { border-top-color: var(--medium); }
+  .stat.sev-low { border-top-color: var(--low); }
+  .stat.sev-info { border-top-color: var(--info); }
+  .stat-num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .stat-label { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.8px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 8px;
+    position: sticky; top: 0; background: linear-gradient(var(--bg) 80%, transparent); padding: 12px 0; z-index: 5; }
+  .filter-btn { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+  #search { flex: 1; min-width: 200px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font: inherit; }
+  #visible-count { color: var(--muted); font-size: 13px; }
+  .target { margin: 26px 0 0; }
+  .target-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline;
+    border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; }
+  .target-head h2 { margin: 0; font: 600 17px/1.3 var(--mono); word-break: break-all; }
+  .target-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill { background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 2px 9px; font-size: 12px; color: var(--muted); }
+  .mini { border-radius: 999px; padding: 2px 9px; font-size: 12px; border: 1px solid var(--line); }
+  .mini.sev-high { color: var(--high); } .mini.sev-medium { color: var(--medium); }
+  .mini.sev-low { color: var(--low); } .mini.sev-info { color: var(--info); }
+  .finding { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; margin: 0 0 14px; }
+  .finding.hidden { display: none; }
+  .finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .finding-head h3 { margin: 0; font-size: 16px; flex: 1; min-width: 200px; }
+  .finding-index { color: var(--muted); font: 12px var(--mono); }
+  .chip { border-radius: 6px; padding: 2px 8px; font: 700 11px/1.5 var(--mono); letter-spacing: 0.6px; color: #0b0f14; }
+  .chip.sev-high { background: var(--high); } .chip.sev-medium { background: var(--medium); }
+  .chip.sev-low { background: var(--low); } .chip.sev-info { background: var(--info); }
+  .check-id { font: 12px var(--mono); color: var(--muted); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+  .detail { margin: 10px 0 12px; color: #c9d1d9; }
+  table.evidence { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 13px/1.5 var(--mono); }
+  table.evidence th { text-align: left; vertical-align: top; color: var(--muted); font-weight: 500;
+    width: 230px; padding: 5px 10px 5px 0; border-top: 1px solid var(--line); }
+  table.evidence td { padding: 5px 0; border-top: 1px solid var(--line); word-break: break-word; }
+  .fix { background: var(--panel-2); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 10px 12px; }
+  .fix-label { display: block; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); }
+  .fix p { margin: 4px 0 0; }
+  .refs { margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .refs a { color: var(--accent); text-decoration: none; margin-right: 12px; }
+  .refs a:hover { text-decoration: underline; }
+  .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px;
+    padding: 14px 16px; color: var(--muted); }
+  .empty.error { border-color: var(--high); color: #ffb4ae; }
+  footer.page { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    table.evidence th { width: auto; display: block; border-top: 1px solid var(--line); }
+    table.evidence td { display: block; border-top: 0; padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" role="img" aria-label="corsglass logo">
+      <rect width="64" height="64" rx="14" fill="#111820"/>
+      <circle cx="28" cy="28" r="15" fill="none" stroke="#58a6ff" stroke-width="4"/>
+      <line x1="39" y1="39" x2="52" y2="52" stroke="#58a6ff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M20 24h16M20 30h11" stroke="#8b949e" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1>corsglass report</h1>
+  </div>
+  <p class="sub">CORS policy audit &middot; generated 2026-12-29 08:13 UTC &middot; 11 target(s), 73 probe(s)</p>
+  <div class="note">Sample report: corsglass scanned examples/lab_server.py (a local deliberately misconfigured test server) on 2026-12-29.</div>
+  <div class="stats"><div class="stat sev-high"><span class="stat-num">5</span><span class="stat-label">high</span></div><div class="stat sev-medium"><span class="stat-num">3</span><span class="stat-label">medium</span></div><div class="stat sev-low"><span class="stat-num">2</span><span class="stat-label">low</span></div><div class="stat sev-info"><span class="stat-num">1</span><span class="stat-label">info</span></div></div>
+  <div class="toolbar">
+    <button type="button" data-filter="all" class="filter-btn active">All 11</button><button type="button" data-filter="high" class="filter-btn">High 5</button><button type="button" data-filter="medium" class="filter-btn">Medium 3</button><button type="button" data-filter="low" class="filter-btn">Low 2</button><button type="button" data-filter="info" class="filter-btn">Info 1</button>
+    <input id="search" type="search" placeholder="Filter findings by check, origin, or text" aria-label="Filter findings">
+    <span id="visible-count"></span>
+  </div>
+  
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/reflect-cred</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">3 probes</span><span class="mini sev-high">1 high</span></div>
+      </div>
+      
+      <article class="finding" data-severity="high" data-search="reflect_credentials arbitrary origin reflected with credentials the server echoed the request origin in access-control-allow-origin. because access-control-allow-credentials is true, any website can make credentialed cross-origin requests and read the response. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-high">HIGH</span>
+          <span class="check-id">reflect_credentials</span>
+          <h3>Arbitrary origin reflected with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server echoed the request Origin in Access-Control-Allow-Origin. Because Access-Control-Allow-Credentials is true, any website can make credentialed cross-origin requests and read the response.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Stop echoing the request Origin. Allowlist exact origins in server config, for example `Access-Control-Allow-Origin: https://app.example.com`, and send `Vary: Origin`. If the endpoint does not need credentials, remove `Access-Control-Allow-Credentials: true`.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/reflect</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">3 probes</span><span class="mini sev-medium">1 medium</span></div>
+      </div>
+      
+      <article class="finding" data-severity="medium" data-search="reflect_any arbitrary origin reflected without credentials the server echoed the request origin in access-control-allow-origin. any website can read responses from this endpoint. without credentials the impact depends on whether the response contains data the attacker cannot already fetch. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-medium">MEDIUM</span>
+          <span class="check-id">reflect_any</span>
+          <h3>Arbitrary origin reflected without credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server echoed the request Origin in Access-Control-Allow-Origin. Any website can read responses from this endpoint. Without credentials the impact depends on whether the response contains data the attacker cannot already fetch.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Replace reflection with an exact allowlist of trusted origins. Only enable CORS on endpoints that need it.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/wildcard</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-info">1 info</span></div>
+      </div>
+      
+      <article class="finding" data-severity="info" data-search="wildcard_public wildcard origin without credentials (public read access) the server sends `access-control-allow-origin: *` without credentials. any site can read responses that do not use cookies or http auth. this is normal for public apis and informational here. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-info">INFO</span>
+          <span class="check-id">wildcard_public</span>
+          <h3>Wildcard origin without credentials (public read access)</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server sends `Access-Control-Allow-Origin: *` without credentials. Any site can read responses that do not use cookies or HTTP auth. This is normal for public APIs and informational here.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>*</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>No action needed if the endpoint is meant to be public and never uses cookies or HTTP auth. Keep credentials off endpoints that return `Access-Control-Allow-Origin: *`.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/wildcard-cred</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-medium">1 medium</span></div>
+      </div>
+      
+      <article class="finding" data-severity="medium" data-search="wildcard_credentials wildcard origin combined with credentials the server sends `access-control-allow-origin: *` together with `access-control-allow-credentials: true`. browsers reject this pair, so the endpoint is broken for credentialed cors and the policy is unsafe on paper. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-medium">MEDIUM</span>
+          <span class="check-id">wildcard_credentials</span>
+          <h3>Wildcard origin combined with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server sends `Access-Control-Allow-Origin: *` together with `Access-Control-Allow-Credentials: true`. Browsers reject this pair, so the endpoint is broken for credentialed CORS and the policy is unsafe on paper.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>*</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Do not combine `Access-Control-Allow-Origin: *` with `Access-Control-Allow-Credentials: true`. Browsers reject this pair, but it signals a broken policy. Use an explicit allowlist and `Vary: Origin`.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/null</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-high">1 high</span></div>
+      </div>
+      
+      <article class="finding" data-severity="high" data-search="null_origin null origin trusted with credentials the server accepts `origin: null` in access-control-allow-origin. sandboxed iframes and data: urls send a null origin, so any page that can run in those contexts can read responses under this policy. null">
+        <header class="finding-head">
+          <span class="chip sev-high">HIGH</span>
+          <span class="check-id">null_origin</span>
+          <h3>Null origin trusted with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server accepts `Origin: null` in Access-Control-Allow-Origin. Sandboxed iframes and data: URLs send a null origin, so any page that can run in those contexts can read responses under this policy.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>null</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>null</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Reject the `null` origin. Allowlist exact origins instead of checking for a trusted value; sandboxed iframes and data: URLs send `Origin: null`.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/lookalike</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-high">1 high</span></div>
+      </div>
+      
+      <article class="finding" data-severity="high" data-search="lookalike_origin look-alike origin trusted with credentials an origin that only resembles the target host was reflected in access-control-allow-origin. prefix, suffix or substring checks accept domains an attacker can register. https://127.0.0.1.evil.example">
+        <header class="finding-head">
+          <span class="chip sev-high">HIGH</span>
+          <span class="check-id">lookalike_origin</span>
+          <h3>Look-alike origin trusted with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">An origin that only resembles the target host was reflected in Access-Control-Allow-Origin. Prefix, suffix or substring checks accept domains an attacker can register.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://127.0.0.1.evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://127.0.0.1.evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Vary</th><td>Origin</td></tr><tr><th>Matched origins</th><td>https://127.0.0.1.evil.example, https://evil127.0.0.1</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Match origins against an exact allowlist, or parse the URL and compare scheme, host and port. String prefixes, suffixes and substring checks accept attacker domains.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/subdomain-http</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-medium">1 medium</span></div>
+      </div>
+      
+      <article class="finding" data-severity="medium" data-search="insecure_subdomain insecure http subdomain origin trusted with credentials an `http://` subdomain origin was reflected in access-control-allow-origin. any network attacker or compromised subdomain page can use it. http://sub.127.0.0.1">
+        <header class="finding-head">
+          <span class="chip sev-medium">MEDIUM</span>
+          <span class="check-id">insecure_subdomain</span>
+          <h3>Insecure HTTP subdomain origin trusted with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">An `http://` subdomain origin was reflected in Access-Control-Allow-Origin. Any network attacker or compromised subdomain page can use it.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>http://sub.127.0.0.1</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>http://sub.127.0.0.1</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Do not trust `http://` origins from an HTTPS app. Allowlist exact HTTPS origins, or terminate TLS on every trusted subdomain.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/subdomain</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-low">1 low</span></div>
+      </div>
+      
+      <article class="finding" data-severity="low" data-search="any_subdomain any subdomain origin trusted without credentials an arbitrary subdomain origin was reflected in access-control-allow-origin. any xss or dangling record on a subdomain can read this endpoint. https://sub.127.0.0.1">
+        <header class="finding-head">
+          <span class="chip sev-low">LOW</span>
+          <span class="check-id">any_subdomain</span>
+          <h3>Any subdomain origin trusted without credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">An arbitrary subdomain origin was reflected in Access-Control-Allow-Origin. Any XSS or dangling record on a subdomain can read this endpoint.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://sub.127.0.0.1</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://sub.127.0.0.1</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Trusting every subdomain lets an XSS or dangling subdomain read responses. Allowlist exact origins or named subdomains.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/no-vary</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">3 probes</span><span class="mini sev-high">1 high</span> <span class="mini sev-low">1 low</span></div>
+      </div>
+      
+      <article class="finding" data-severity="high" data-search="reflect_credentials arbitrary origin reflected with credentials the server echoed the request origin in access-control-allow-origin. because access-control-allow-credentials is true, any website can make credentialed cross-origin requests and read the response. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-high">HIGH</span>
+          <span class="check-id">reflect_credentials</span>
+          <h3>Arbitrary origin reflected with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The server echoed the request Origin in Access-Control-Allow-Origin. Because Access-Control-Allow-Credentials is true, any website can make credentialed cross-origin requests and read the response.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Stop echoing the request Origin. Allowlist exact origins in server config, for example `Access-Control-Allow-Origin: https://app.example.com`, and send `Vary: Origin`. If the endpoint does not need credentials, remove `Access-Control-Allow-Credentials: true`.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></footer>
+      </article>
+      <article class="finding" data-severity="low" data-search="vary_origin_missing reflected origin response lacks vary: origin access-control-allow-origin is generated per request, but the response has no `vary: origin` header. a shared cache can store one origin&#x27;s response and serve it to another origin. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-low">LOW</span>
+          <span class="check-id">vary_origin_missing</span>
+          <h3>Reflected Origin response lacks Vary: Origin</h3>
+          <span class="finding-index">#2</span>
+        </header>
+        <p class="detail">Access-Control-Allow-Origin is generated per request, but the response has no `Vary: Origin` header. A shared cache can store one origin&#x27;s response and serve it to another origin.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>GET -&gt; HTTP 200</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Add `Vary: Origin` whenever `Access-Control-Allow-Origin` changes per request, so shared caches do not serve one origin&#x27;s header to another origin.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/preflight-echo</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-high">1 high</span></div>
+      </div>
+      
+      <article class="finding" data-severity="high" data-search="preflight_reflection preflight reflects arbitrary origin with credentials the options preflight response echoed the arbitrary origin with credentials. allowed methods: put. allowed headers: authorization, x-corsglass-test. https://evil.example">
+        <header class="finding-head">
+          <span class="chip sev-high">HIGH</span>
+          <span class="check-id">preflight_reflection</span>
+          <h3>Preflight reflects arbitrary origin with credentials</h3>
+          <span class="finding-index">#1</span>
+        </header>
+        <p class="detail">The OPTIONS preflight response echoed the arbitrary origin with credentials. Allowed methods: PUT. Allowed headers: authorization, x-corsglass-test.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>OPTIONS -&gt; HTTP 204</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Access-Control-Allow-Methods</th><td>PUT</td></tr><tr><th>Access-Control-Allow-Headers</th><td>authorization, x-corsglass-test</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <div class="fix">
+          <span class="fix-label">Fix</span>
+          <p>Only reflect an allowed origin in preflight responses. Restrict `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` to what the app uses.</p>
+        </div>
+        <footer class="refs">References: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">fetch.spec.whatwg.org</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Cross_Origin_Resource_Sharing" target="_blank" rel="noopener noreferrer">owasp.org</a></footer>
+      </article>
+    </section>
+    <section class="target">
+      <div class="target-head">
+        <h2>http://127.0.0.1:8899/secure</h2>
+        <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span></div>
+      </div>
+      <div class="empty">No CORS issues found in the probes.</div>
+    </section>
+  <footer class="page">
+    Generated locally by corsglass 0.1.0. This report is static and makes no network requests.
+    Use corsglass only on origins you own or have written permission to test.
+  </footer>
+</div>
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var search = document.getElementById("search");
+  var counter = document.getElementById("visible-count");
+  var findings = Array.prototype.slice.call(document.querySelectorAll(".finding"));
+  var active = "all";
+  function apply() {
+    var query = (search.value || "").trim().toLowerCase();
+    var shown = 0;
+    findings.forEach(function (el) {
+      var sev = el.getAttribute("data-severity");
+      var text = el.getAttribute("data-search") || "";
+      var ok = (active === "all" || sev === active) && (!query || text.indexOf(query) !== -1);
+      el.classList.toggle("hidden", !ok);
+      if (ok) shown += 1;
+    });
+    counter.textContent = "Showing " + shown + " of " + findings.length + " findings";
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      active = btn.getAttribute("data-filter");
+      buttons.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      apply();
+    });
+  });
+  search.addEventListener("input", apply);
+  apply();
+})();
+</script>
+</body>
+</html>
