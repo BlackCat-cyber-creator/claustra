@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "corsglass"
-version = "0.1.0"
+name = "claustra"
+version = "0.2.0"
 description = "Local zero-dependency CORS misconfiguration scanner with an interactive HTML report and CI exit codes."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.scripts]
-corsglass = "corsglass.cli:main"
+claustra = "claustra.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["corsglass*"]
+include = ["claustra*"]

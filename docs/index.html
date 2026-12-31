@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>corsglass report: http://127.0.0.1:8899/reflect-cred</title>
+<title>Claustra report: http://127.0.0.1:8899/reflect-cred</title>
 <style>
   :root {
     color-scheme: dark;
@@ -86,16 +86,16 @@
 <body>
 <div class="wrap">
   <div class="brand">
-    <svg viewBox="0 0 64 64" role="img" aria-label="corsglass logo">
+    <svg viewBox="0 0 64 64" role="img" aria-label="claustra logo">
       <rect width="64" height="64" rx="14" fill="#111820"/>
       <circle cx="28" cy="28" r="15" fill="none" stroke="#58a6ff" stroke-width="4"/>
       <line x1="39" y1="39" x2="52" y2="52" stroke="#58a6ff" stroke-width="5" stroke-linecap="round"/>
       <path d="M20 24h16M20 30h11" stroke="#8b949e" stroke-width="3" stroke-linecap="round"/>
     </svg>
-    <h1>corsglass report</h1>
+    <h1>Claustra report</h1>
   </div>
-  <p class="sub">CORS policy audit &middot; generated 2026-12-29 08:13 UTC &middot; 11 target(s), 73 probe(s)</p>
-  <div class="note">Sample report: corsglass scanned examples/lab_server.py (a local deliberately misconfigured test server) on 2026-12-29.</div>
+  <p class="sub">CORS policy audit &middot; generated 2026-12-31 01:20 UTC &middot; 11 target(s), 73 probe(s)</p>
+  <div class="note">Sample report from the local lab server</div>
   <div class="stats"><div class="stat sev-high"><span class="stat-num">5</span><span class="stat-label">high</span></div><div class="stat sev-medium"><span class="stat-num">3</span><span class="stat-label">medium</span></div><div class="stat sev-low"><span class="stat-num">2</span><span class="stat-label">low</span></div><div class="stat sev-info"><span class="stat-num">1</span><span class="stat-label">info</span></div></div>
   <div class="toolbar">
     <button type="button" data-filter="all" class="filter-btn active">All 11</button><button type="button" data-filter="high" class="filter-btn">High 5</button><button type="button" data-filter="medium" class="filter-btn">Medium 3</button><button type="button" data-filter="low" class="filter-btn">Low 2</button><button type="button" data-filter="info" class="filter-btn">Info 1</button>
@@ -322,15 +322,15 @@
         <div class="target-meta"><span class="pill">HTTP 200</span><span class="pill">8 probes</span><span class="mini sev-high">1 high</span></div>
       </div>
       
-      <article class="finding" data-severity="high" data-search="preflight_reflection preflight reflects arbitrary origin with credentials the options preflight response echoed the arbitrary origin with credentials. allowed methods: put. allowed headers: authorization, x-corsglass-test. https://evil.example">
+      <article class="finding" data-severity="high" data-search="preflight_reflection preflight reflects arbitrary origin with credentials the options preflight response echoed the arbitrary origin with credentials. allowed methods: put. allowed headers: authorization, x-claustra-test. https://evil.example">
         <header class="finding-head">
           <span class="chip sev-high">HIGH</span>
           <span class="check-id">preflight_reflection</span>
           <h3>Preflight reflects arbitrary origin with credentials</h3>
           <span class="finding-index">#1</span>
         </header>
-        <p class="detail">The OPTIONS preflight response echoed the arbitrary origin with credentials. Allowed methods: PUT. Allowed headers: authorization, x-corsglass-test.</p>
-        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>OPTIONS -&gt; HTTP 204</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Access-Control-Allow-Methods</th><td>PUT</td></tr><tr><th>Access-Control-Allow-Headers</th><td>authorization, x-corsglass-test</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
+        <p class="detail">The OPTIONS preflight response echoed the arbitrary origin with credentials. Allowed methods: PUT. Allowed headers: authorization, x-claustra-test.</p>
+        <table class="evidence"><tbody><tr><th>Origin sent</th><td>https://evil.example</td></tr><tr><th>Request</th><td>OPTIONS -&gt; HTTP 204</td></tr><tr><th>Access-Control-Allow-Origin</th><td>https://evil.example</td></tr><tr><th>Access-Control-Allow-Credentials</th><td>true</td></tr><tr><th>Access-Control-Allow-Methods</th><td>PUT</td></tr><tr><th>Access-Control-Allow-Headers</th><td>authorization, x-claustra-test</td></tr><tr><th>Vary</th><td>Origin</td></tr></tbody></table>
         <div class="fix">
           <span class="fix-label">Fix</span>
           <p>Only reflect an allowed origin in preflight responses. Restrict `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` to what the app uses.</p>
@@ -346,8 +346,8 @@
       <div class="empty">No CORS issues found in the probes.</div>
     </section>
   <footer class="page">
-    Generated locally by corsglass 0.1.0. This report is static and makes no network requests.
-    Use corsglass only on origins you own or have written permission to test.
+    Generated locally by Claustra 0.2.0. This report is static and makes no network requests.
+    Use Claustra only on origins you own or have written permission to test.
   </footer>
 </div>
 <script>

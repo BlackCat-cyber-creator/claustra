@@ -23,6 +23,6 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: CLI smoke test
         run: |
-          python -m corsglass --version
-          python -m corsglass http://127.0.0.1:9/ --timeout 0.2 --json > /tmp/smoke.json || test $? -eq 2
-          python -c "import json; d=json.load(open('/tmp/smoke.json')); assert d['tool']=='corsglass' and d['summary']['errors']==1"
+          python -m claustra --version
+          python -m claustra http://127.0.0.1:9/ --timeout 0.2 --json > /tmp/smoke.json || test $? -eq 2
+          python -c "import json; d=json.load(open('/tmp/smoke.json')); assert d['tool']=='claustra' and d['summary']['errors']==1"

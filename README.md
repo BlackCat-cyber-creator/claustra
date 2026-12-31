@@ -1,22 +1,22 @@
 <div align="center">
 
-![corsglass banner](assets/banner.svg)
+![Claustra banner](assets/banner.svg)
 
-# corsglass
+# Claustra
 
 **See through your CORS policy.**
 
-[![ci](https://github.com/BlackCat-cyber-creator/corsglass/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackCat-cyber-creator/corsglass/actions/workflows/ci.yml)
-[![license](https://img.shields.io/github/license/BlackCat-cyber-creator/corsglass?color=blue)](LICENSE)
+[![ci](https://github.com/BlackCat-cyber-creator/claustra/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackCat-cyber-creator/claustra/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/BlackCat-cyber-creator/claustra?color=blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 
 Local CORS misconfiguration scanner with an interactive HTML report, zero dependencies and CI exit codes.
 
 </div>
 
-Browsers treat CORS as a boundary. Plenty of servers treat it as a string prefix check, a reflected header, or a wildcard with credentials bolted on. corsglass sends a small set of `Origin` probes to an endpoint you own, compares the headers that come back, and writes one self-contained HTML report with the evidence and the fixed header line.
+Browsers treat CORS as a boundary. Plenty of servers treat it as a string prefix check, a reflected header, or a wildcard with credentials bolted on. Claustra sends a small set of `Origin` probes to an endpoint you own, compares the headers that come back, and writes one self-contained HTML report with the evidence and the fixed header line.
 
-![corsglass terminal demo: scanning local lab endpoints](assets/demo.svg)
+![Claustra terminal demo: scanning local lab endpoints](assets/demo.svg)
 
 A sample report generated from the local lab server is in [`docs/index.html`](docs/index.html).
 
@@ -25,17 +25,17 @@ A sample report generated from the local lab server is in [`docs/index.html`](do
 Requires Python 3.11 or newer. No packages, no build step, no account.
 
 ```bash
-git clone https://github.com/BlackCat-cyber-creator/corsglass.git
-cd corsglass
+git clone https://github.com/BlackCat-cyber-creator/claustra.git
+cd claustra
 
 # 1. Start the local lab server (deliberately misconfigured endpoints on 127.0.0.1)
 python examples/lab_server.py --port 8899
 
 # 2. In a second terminal, scan one endpoint and write the HTML report
-python -m corsglass http://127.0.0.1:8899/reflect-cred --html report.html
+python -m claustra http://127.0.0.1:8899/reflect-cred --html report.html
 
 # 3. Scan several endpoints as a CI-style gate (exit 1 on high findings)
-python -m corsglass http://127.0.0.1:8899/reflect-cred http://127.0.0.1:8899/secure --fail-on high
+python -m claustra http://127.0.0.1:8899/reflect-cred http://127.0.0.1:8899/secure --fail-on high
 
 # 4. Run the tests (26 tests, all against the same localhost fixture)
 python -m unittest discover -s tests
@@ -73,7 +73,7 @@ The scanner is deliberately small and polite:
 
 - Two GET probes with arbitrary origins (`https://evil.example`, `http://evil.example`) decide whether the endpoint reflects any origin. When it does, host-specific probes are skipped because the finding already covers them.
 - Otherwise it probes `null`, two look-alike hosts derived from the target hostname, `https://sub.<host>`, `http://sub.<host>`, and for HTTPS targets the `http://` downgrade origin. `--origin` adds your own origins as extra probes.
-- One OPTIONS preflight request with `Access-Control-Request-Method: PUT` and `Access-Control-Request-Headers: authorization, x-corsglass-test` checks the preflight policy. Pass `--no-preflight` to skip it.
+- One OPTIONS preflight request with `Access-Control-Request-Method: PUT` and `Access-Control-Request-Headers: authorization, x-claustra-test` checks the preflight policy. Pass `--no-preflight` to skip it.
 - No crawling, no payloads, no brute force, no authentication attempts. Use `--header "Cookie: ..."` when you need to check a real session policy on your own service.
 - HTTPS uses the system CA store. There is no `--insecure` flag.
 
@@ -92,10 +92,10 @@ The report is meant to be attached to a PR or a ticket. It does not phone home.
 
 ```bash
 # Fail the job on high findings only
-python -m corsglass https://api.example.com/account --fail-on high --html cors-report.html
+python -m claustra https://api.example.com/account --fail-on high --html cors-report.html
 
 # Machine-readable output
-python -m corsglass https://api.example.com/account --json > cors-report.json
+python -m claustra https://api.example.com/account --json > cors-report.json
 ```
 
 | Exit code | Meaning |
@@ -121,7 +121,7 @@ The JSON report contains `tool`, `version`, `generated_at`, `summary` and one en
 
 ## Limitations and scope
 
-- Use corsglass only on origins you own or have written permission to test. It sends a handful of ordinary `Origin` headers to the exact URL you pass.
+- Use Claustra only on origins you own or have written permission to test. It sends a handful of ordinary `Origin` headers to the exact URL you pass.
 - It audits response headers; it does not run a browser, crawl paths, execute JavaScript or test application authorization logic.
 - A reflected origin without credentials is reported as medium because impact depends on what the endpoint returns. A plain `*` without credentials is informational, not a vulnerability.
 - Look-alike and subdomain probes are derived from the target hostname and cover common prefix, suffix and wildcard allowlist bugs, not every custom allowlist mistake.

@@ -1,10 +1,10 @@
 """Local deliberately misconfigured CORS lab server for demos and tests.
 
-Binds to 127.0.0.1 only. Run it to try corsglass or to regenerate the sample
+Binds to 127.0.0.1 only. Run it to try claustra or to regenerate the sample
 report:
 
     python examples/lab_server.py --port 8899
-    python -m corsglass http://127.0.0.1:8899/reflect-cred --html report.html
+    python -m claustra http://127.0.0.1:8899/reflect-cred --html report.html
 
 Each endpoint mimics one CORS policy mistake. Do not copy these policies into
 anything real.
@@ -21,7 +21,7 @@ LAB_HOST = "127.0.0.1"
 
 
 class LabHandler(BaseHTTPRequestHandler):
-    server_version = "corsglass-lab/0.1"
+    server_version = "claustra-lab/0.1"
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         return
@@ -99,8 +99,8 @@ class LabHandler(BaseHTTPRequestHandler):
         headers = self._cors_headers(path, origin, method)
         if path == "/" and method == "GET":
             body = (
-                "<!doctype html><meta charset='utf-8'><title>corsglass lab</title>"
-                "<h1>corsglass local lab</h1><ul>"
+                "<!doctype html><meta charset='utf-8'><title>claustra lab</title>"
+                "<h1>claustra local lab</h1><ul>"
                 + "".join(
                     f"<li><code>{name}</code></li>"
                     for name in (
@@ -152,13 +152,13 @@ def make_server(host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Local CORS misconfiguration lab server for corsglass demos and tests.")
+    parser = argparse.ArgumentParser(description="Local CORS misconfiguration lab server for claustra demos and tests.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8899)
     args = parser.parse_args()
     server = make_server(args.host, args.port)
     host, port = server.server_address[:2]
-    print(f"corsglass lab listening on http://{host}:{port}/", flush=True)
+    print(f"claustra lab listening on http://{host}:{port}/", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
